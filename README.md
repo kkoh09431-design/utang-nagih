@@ -45,7 +45,9 @@ Spesifikasi ekspor: H.264, AAC 192 kbps, 1080×1920, 24 fps, sekitar 60 detik. V
 
 1. Dorong repository ini ke GitHub.
 2. Buka tab **Actions → Render TikTok MP4** dan jalankan **Run workflow**; workflow juga berjalan otomatis setiap push ke `main`.
-3. Setelah selesai (sekitar 10–20 menit), unduh artifact **utang-nagih-tiktok-mp4** dari halaman run tersebut.
+3. Setelah selesai (sekitar 4 menit), MP4 tersedia di dua tempat:
+   - **[Releases](../../releases)** — unduh langsung, tanpa login.
+   - Artifact **utang-nagih-tiktok-mp4** di halaman run — perlu masuk akun GitHub.
 
 Workflow berjalan di `ubuntu-24.04` dan memasang Chromium, FFmpeg, serta mesin TTS, lalu merender setiap frame secara deterministik. Tidak ada API key yang perlu disimpan.
 
