@@ -134,22 +134,26 @@ function createSoundDesign() {
     if (step % 4 === 2) addNoise(start, 0.09, 0.018, step);
   }
 
+  const starts = [];
   let cursor = 0;
   SCENES.forEach((scene, index) => {
-    addTone(cursor + 0.08, 0.24, 210, 0.15, index === 2 ? 75 : 420, 'sine', index % 2 ? 0.35 : -0.35);
+    starts.push(cursor);
+    addTone(cursor + 0.08, 0.24, 210, 0.15, index === 2 ? 300 : 420, 'sine', index % 2 ? 0.35 : -0.35);
     addTone(cursor + 0.22, 0.18, index > 3 ? 520 : 310, 0.075, index > 3 ? 760 : 270, 'marimba');
     cursor += scene.duration;
   });
-  addTone(7.8, 0.16, 105, 0.3, 70, 'square');
-  addTone(8.45, 0.16, 105, 0.3, 70, 'square');
-  addTone(9.05, 0.16, 105, 0.3, 70, 'square');
-  addNoise(15.1, 1.2, 0.12, 90);
-  addTone(15.1, 1.5, 145, 0.16, 48, 'sine');
-  addTone(23.15, 0.35, 180, 0.14, 520, 'square');
-  addTone(31.1, 0.5, 260, 0.12, 780, 'sine');
-  for (let i = 0; i < 6; i += 1) addTone(39.15 + i * 0.14, 0.2, 520 + i * 70, 0.075, 740 + i * 65, 'marimba');
-  addNoise(46.1, 0.45, 0.08, 140);
-  [261.63, 311.13, 392, 523.25].forEach((note, index) => addTone(55.4, 1.4, note, 0.09, note, 'marimba', index * 0.2 - 0.3));
+
+  const tremble = starts[1];
+  for (let i = 0; i < 3; i += 1) addTone(tremble + 1.2 + i * 0.18, 0.12, 130, 0.16, 95, 'square');
+  addTone(starts[2] + 0.9, 0.5, 240, 0.16, 720, 'square');
+  for (let i = 0; i < 4; i += 1) addTone(starts[3] + 0.6 + i * 0.2, 0.2, 640 + i * 90, 0.06, 880 + i * 70, 'marimba');
+  addNoise(starts[5], 0.5, 0.2, 140);
+  addTone(starts[5], 0.7, 110, 0.28, 50, 'square');
+  for (let i = 0; i < 10; i += 1) addTone(starts[5] + 0.1 + i * 0.11, 0.16, 700 + i * 45, 0.055, 980 + i * 40);
+  addTone(starts[6] + 0.4, 0.6, 300, 0.14, 90, 'saw');
+  [261.63, 329.63, 392, 523.25].forEach((note, index) => {
+    addTone(starts[7] + 0.5, 2.2, note, 0.1, note, 'marimba', index * 0.2 - 0.3);
+  });
 
   const buffer = Buffer.alloc(44 + length * 4);
   buffer.write('RIFF', 0);
@@ -261,13 +265,13 @@ try {
   const soundFile = await createSoundDesign();
   const finalAudio = await mixAudio(narrationFile, soundFile);
   const silentVideo = await renderVideo(measured);
-  const finalFile = resolve(OUTPUT, 'kamar-13-hantu-kos-tiktok.mp4');
+  const finalFile = resolve(OUTPUT, 'utang-nagih-tiktok.mp4');
   console.log('Menggabungkan gambar dan audio…');
   await exec('ffmpeg', [
     '-y', '-loglevel', 'error', '-i', silentVideo, '-i', finalAudio,
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', String(SAMPLE_RATE),
     '-t', String(TOTAL_DURATION), '-movflags', '+faststart',
-    '-metadata', 'title=Kamar 13 - Hantu Kos', finalFile,
+    '-metadata', 'title=Utang Nagih - Kampung Sukamaju', finalFile,
   ]);
   console.log(`\nSelesai: ${finalFile}`);
 } catch (error) {

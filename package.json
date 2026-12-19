@@ -1,5 +1,5 @@
 {
-  "name": "animasi-hantu-kos",
+  "name": "animasi-utang-kampung",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,6 @@
     "render": "node scripts/render.mjs"
   },
   "devDependencies": {
-    "playwright": "1.52.0"
+    "playwright": "1.66.1"
   }
 }

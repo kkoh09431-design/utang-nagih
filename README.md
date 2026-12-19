@@ -1,6 +1,6 @@
-# Kamar 13
+# Utang Nagih
 
-Animasi horor komedi vertikal 9:16 tentang Dodi, anak Kos Melati yang menemukan hantu bernama Rini di lemarinya. Ternyata Rini bukan mencari tumbal—dia hanya ingin password Wi-Fi, lalu malah ketakutan saat menonton film horor.
+Animasi komedi vertikal 9:16 tentang Bang Juki, rentenir Kampung Sukamaju yang ternyata menyimpan rahasia besar: dia berutang ke seluruh kampung.
 
 ## Putar demo
 
@@ -17,7 +17,7 @@ Lalu buka `http://localhost:5173`. Animasi tidak berputar otomatis; tekan tombol
 - Kanvas asli **1080×1920**, durasi **60 detik**, **24 fps**.
 - Delapan adegan dengan karakter kartun orisinal dan plot twist.
 - Captions pop per kata yang mengikuti timing narasi.
-- Narasi bahasa Indonesia, musik horor-komedi orisinal, dan efek suara.
+- Narasi bahasa Indonesia, musik orisinal, dan efek suara.
 - Renderer deterministik berbasis Playwright + FFmpeg; bukan rekaman layar.
 
 ## Render MP4 lokal
@@ -47,7 +47,7 @@ Spesifikasi ekspor: H.264, AAC 192 kbps, 1080×1920, 24 fps, sekitar 60 detik. V
 2. Buka tab **Actions → Render TikTok MP4** dan jalankan **Run workflow**; workflow juga berjalan otomatis setiap push ke `main`.
 3. Setelah selesai (sekitar 10–20 menit), unduh artifact **utang-nagih-tiktok-mp4** dari halaman run tersebut.
 
-Workflow memasang Chromium, FFmpeg, dan mesin TTS, merender setiap frame secara deterministik, lalu mengunggah MP4. Tidak ada API key yang perlu disimpan.
+Workflow berjalan di `ubuntu-24.04` dan memasang Chromium, FFmpeg, serta mesin TTS, lalu merender setiap frame secara deterministik. Tidak ada API key yang perlu disimpan.
 
 ## Ubah cerita
 

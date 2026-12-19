@@ -2,8 +2,9 @@ import { sceneIndexAt } from './story.js';
 
 const W = 1080;
 const H = 1920;
-const INK = '#18162d';
+const INK = '#211b2f';
 const SKIN = '#c98151';
+const SKIN_LIGHT = '#e7ad79';
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const easeOut = (value) => 1 - Math.pow(1 - clamp(value), 3);
@@ -60,169 +61,196 @@ function text(ctx, value, x, y, size, color = '#fff', align = 'center', stroke =
   ctx.fillText(value, x, y);
 }
 
-function drawStars(ctx, time, count = 46) {
-  for (let i = 0; i < count; i += 1) {
-    const x = random(i + 12) * W;
-    const y = 80 + random(i + 70) * 760;
-    const alpha = 0.35 + Math.sin(time * 2 + i) * 0.22;
-    ellipse(ctx, x, y, 2 + random(i + 4) * 3, 2 + random(i + 4) * 3, `rgba(255,255,220,${alpha})`, null, 0);
-  }
-}
-
-function drawMoon(ctx, x, y, radius = 88) {
+function drawCloud(ctx, x, y, scale = 1) {
   ctx.save();
-  ctx.shadowColor = 'rgba(188,229,255,.55)';
-  ctx.shadowBlur = 65;
-  ellipse(ctx, x, y, radius, radius, '#e4f5e9', null, 0);
-  ctx.shadowBlur = 0;
-  ellipse(ctx, x - radius * 0.3, y - radius * 0.15, radius * 0.18, radius * 0.13, '#c5dfd8', null, 0);
-  ellipse(ctx, x + radius * 0.25, y + radius * 0.28, radius * 0.12, radius * 0.16, '#c5dfd8', null, 0);
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgba(255,255,255,.72)';
+  ctx.beginPath();
+  ctx.arc(-60, 5, 43, 0, Math.PI * 2);
+  ctx.arc(-12, -22, 58, 0, Math.PI * 2);
+  ctx.arc(48, 0, 45, 0, Math.PI * 2);
+  ctx.rect(-62, 0, 114, 45);
+  ctx.fill();
   ctx.restore();
 }
 
-function drawBoardingHouse(ctx, time) {
-  const sky = ctx.createLinearGradient(0, 0, 0, 1400);
-  sky.addColorStop(0, '#10152f');
-  sky.addColorStop(0.65, '#373258');
-  sky.addColorStop(1, '#776078');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-  drawStars(ctx, time);
-  drawMoon(ctx, 870, 310, 96);
-
-  ctx.fillStyle = '#202b43';
-  ctx.beginPath();
-  ctx.moveTo(0, 960);
-  for (let x = 0; x <= W; x += 90) ctx.lineTo(x, 840 - random(x) * 150);
-  ctx.lineTo(W, 1320); ctx.lineTo(0, 1320); ctx.fill();
-
+function drawHouse(ctx, x, y, scale, wall, roof) {
   ctx.save();
-  ctx.translate(540, 1260);
-  ctx.fillStyle = '#77718c';
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = wall;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 12;
-  ctx.fillRect(-390, -610, 780, 610);
-  ctx.strokeRect(-390, -610, 780, 610);
-  ctx.fillStyle = '#3c3653';
+  ctx.lineWidth = 8;
+  ctx.fillRect(-110, -170, 220, 170);
+  ctx.strokeRect(-110, -170, 220, 170);
   ctx.beginPath();
-  ctx.moveTo(-455, -600); ctx.lineTo(0, -790); ctx.lineTo(455, -600); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  for (let floor = 0; floor < 2; floor += 1) {
-    for (let column = 0; column < 3; column += 1) {
-      const x = -285 + column * 285;
-      const y = -480 + floor * 270;
-      const haunted = floor === 0 && column === 2;
-      ctx.fillStyle = haunted ? '#c4f4e9' : '#f6ce73';
-      ctx.fillRect(x - 75, y - 75, 150, 150);
-      ctx.strokeRect(x - 75, y - 75, 150, 150);
-      line(ctx, [[x, y - 75], [x, y + 75]], INK, 8);
-      line(ctx, [[x - 75, y], [x + 75, y]], INK, 8);
-      if (haunted) {
-        ellipse(ctx, x, y + 5, 30, 42, '#455066', null, 0);
-        ellipse(ctx, x - 10, y - 3, 4, 7, '#d9fff2', null, 0);
-        ellipse(ctx, x + 10, y - 3, 4, 7, '#d9fff2', null, 0);
-        text(ctx, '13', x, y + 112, 28, '#fff', 'center', 4);
-      }
-    }
-  }
-  roundedRect(ctx, -240, -715, 480, 90, 15);
-  ctx.fillStyle = '#f0d58c'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-  text(ctx, 'KOS MELATI', 0, -668, 47, INK, 'center', 0, 1000);
-  ctx.fillStyle = '#393149'; ctx.fillRect(-65, -180, 130, 180); ctx.strokeRect(-65, -180, 130, 180);
-  ctx.restore();
-
-  ctx.fillStyle = '#263c3b'; ctx.fillRect(0, 1260, W, 660);
-  ctx.fillStyle = '#6b6681';
-  ctx.beginPath(); ctx.moveTo(390, 1260); ctx.lineTo(690, 1260); ctx.lineTo(920, 1920); ctx.lineTo(160, 1920); ctx.closePath(); ctx.fill();
-  for (let i = 0; i < 14; i += 1) {
-    ellipse(ctx, random(i + 20) * W, 1250 + random(i + 50) * 170, 80, 65, i % 2 ? '#294845' : '#34524b', null, 0);
-  }
-}
-
-function drawWindow(ctx, x, y, scale = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  ctx.fillStyle = '#14203d'; ctx.fillRect(-135, -180, 270, 360);
-  ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.strokeRect(-135, -180, 270, 360);
-  drawMoon(ctx, 55, -80, 46);
-  for (let i = 0; i < 8; i += 1) ellipse(ctx, -105 + random(i) * 210, -155 + random(i + 3) * 200, 3, 3, '#fff6c9', null, 0);
-  line(ctx, [[0, -180], [0, 180]], INK, 9);
-  line(ctx, [[-135, 0], [135, 0]], INK, 9);
-  ctx.fillStyle = '#735b91';
-  ctx.beginPath(); ctx.moveTo(-180, -205); ctx.lineTo(-105, -180); ctx.lineTo(-110, 200); ctx.lineTo(-180, 230); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(180, -205); ctx.lineTo(105, -180); ctx.lineTo(110, 200); ctx.lineTo(180, 230); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.moveTo(-145, -160);
+  ctx.lineTo(0, -275);
+  ctx.lineTo(145, -160);
+  ctx.closePath();
+  ctx.fillStyle = roof;
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#5a3b35';
+  ctx.fillRect(-35, -105, 70, 105);
+  ctx.strokeRect(-35, -105, 70, 105);
+  ctx.fillStyle = '#8ee4ef';
+  ctx.fillRect(-90, -135, 38, 45);
+  ctx.fillRect(52, -135, 38, 45);
   ctx.restore();
 }
 
-function drawWardrobe(ctx, x, y, scale = 1, open = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  ctx.fillStyle = '#191629'; ctx.fillRect(-165, -650, 330, 650);
-  ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.strokeRect(-165, -650, 330, 650);
-  if (open > 0.05) {
-    ctx.fillStyle = '#090b18'; ctx.fillRect(-145, -625, 290, 600);
-    for (let i = 0; i < 5; i += 1) line(ctx, [[-120, -530 + i * 85], [110, -545 + i * 85]], '#25243b', 8);
-  }
-  ctx.save(); ctx.translate(-open * 145, 0); ctx.rotate(-open * 0.09);
-  ctx.fillStyle = '#66506b'; ctx.fillRect(-155, -640, 310, 640);
-  ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.strokeRect(-155, -640, 310, 640);
-  ctx.fillStyle = '#7e627e'; ctx.fillRect(-115, -585, 230, 520); ctx.strokeRect(-115, -585, 230, 520);
-  ellipse(ctx, 85, -315, 12, 12, '#edcc74', INK, 5);
-  ctx.restore();
-  ctx.fillStyle = '#493a56'; ctx.fillRect(-190, -10, 380, 35); ctx.strokeRect(-190, -10, 380, 35);
+function drawTree(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  line(ctx, [[0, 0], [8, -170]], INK, 34);
+  line(ctx, [[0, 0], [8, -170]], '#8b593d', 21);
+  ellipse(ctx, -48, -175, 75, 85, '#52ad63', INK, 8);
+  ellipse(ctx, 50, -190, 83, 92, '#60c774', INK, 8);
+  ellipse(ctx, 5, -260, 90, 86, '#71d17c', INK, 8);
   ctx.restore();
 }
 
-function drawBed(ctx, x, y, scale = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  roundedRect(ctx, -310, -180, 620, 250, 30);
-  ctx.fillStyle = '#4c3d62'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.stroke();
-  roundedRect(ctx, -290, -195, 580, 175, 28);
-  ctx.fillStyle = '#e3d8d2'; ctx.fill(); ctx.stroke();
-  roundedRect(ctx, -250, -175, 185, 82, 30);
-  ctx.fillStyle = '#fff2d9'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
-  ctx.fillStyle = '#547ca0';
-  ctx.beginPath(); ctx.moveTo(-35, -195); ctx.lineTo(290, -195); ctx.lineTo(290, -20); ctx.lineTo(-80, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
-  for (let i = 0; i < 5; i += 1) line(ctx, [[20 + i * 55, -170], [45 + i * 55, -55]], '#78a2be', 10);
-  line(ctx, [[-260, 65], [-260, 140]], INK, 22);
-  line(ctx, [[260, 65], [260, 140]], INK, 22);
-  ctx.restore();
-}
-
-function drawRoom(ctx, time, sceneIndex) {
+function drawBackground(ctx, time, sceneIndex) {
   const palettes = [
-    ['#242441', '#55465f'], ['#1c203b', '#4a3e5a'], ['#141a34', '#3b3453'],
-    ['#20203d', '#514059'], ['#19223e', '#3d4b64'], ['#202540', '#43566a'],
-    ['#24213e', '#5a435d'], ['#14182e', '#39344d'],
+    ['#74d9e8', '#d8f4df'], ['#82deec', '#fff0bf'], ['#ffb770', '#ffe4a6'],
+    ['#b49ae8', '#ffd3ae'], ['#76d8d0', '#e3f5c8'], ['#ffb259', '#ffe68a'],
+    ['#ef7e79', '#ffc78a'], ['#6ecbb8', '#f8e88e'],
   ];
   const palette = palettes[sceneIndex];
-  const wall = ctx.createLinearGradient(0, 0, 0, 1280);
-  wall.addColorStop(0, palette[0]); wall.addColorStop(1, palette[1]);
-  ctx.fillStyle = wall; ctx.fillRect(0, 0, W, 1280);
-  for (let x = 45; x < W; x += 130) line(ctx, [[x, 0], [x, 1170]], 'rgba(255,255,255,.025)', 6);
-  drawWindow(ctx, 225, 560, 0.9);
+  const gradient = ctx.createLinearGradient(0, 0, 0, 1250);
+  gradient.addColorStop(0, palette[0]);
+  gradient.addColorStop(1, palette[1]);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, W, H);
 
-  roundedRect(ctx, 425, 410, 210, 250, 8);
-  ctx.fillStyle = '#ba9b72'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
-  ctx.fillStyle = '#8bc0b5'; ctx.fillRect(447, 432, 166, 206);
-  text(ctx, 'TETAP', 530, 495, 30, '#23344a', 'center', 0, 1000);
-  text(ctx, 'TIDUR', 530, 540, 34, '#23344a', 'center', 0, 1000);
-  text(ctx, ':)', 530, 590, 32, '#23344a');
+  ellipse(ctx, 870, 280, 100, 100, '#ffe36b', null, 0);
+  drawCloud(ctx, 150 + Math.sin(time * 0.16) * 35, 250, 1.1);
+  drawCloud(ctx, 760 + Math.sin(time * 0.12 + 2) * 40, 420, 0.75);
 
-  ctx.fillStyle = '#302a3e'; ctx.fillRect(0, 1190, W, 730);
-  for (let y = 1250; y < H; y += 105) line(ctx, [[0, y], [W, y]], '#44384b', 7);
-  for (let i = 0; i < 12; i += 1) line(ctx, [[i * 100, 1190], [i * 100 - 90, H]], '#3b3245', 5);
-  ctx.fillStyle = '#221d32'; ctx.fillRect(0, 1165, W, 40);
+  ctx.fillStyle = '#81b782';
+  ctx.beginPath();
+  ctx.moveTo(0, 680);
+  ctx.quadraticCurveTo(190, 420, 420, 680);
+  ctx.quadraticCurveTo(700, 390, 1080, 690);
+  ctx.lineTo(1080, 1050);
+  ctx.lineTo(0, 1050);
+  ctx.fill();
+  ctx.fillStyle = '#6da372';
+  ctx.beginPath();
+  ctx.moveTo(0, 790);
+  ctx.quadraticCurveTo(300, 560, 610, 790);
+  ctx.quadraticCurveTo(850, 600, 1080, 760);
+  ctx.lineTo(1080, 1080);
+  ctx.lineTo(0, 1080);
+  ctx.fill();
 
-  ellipse(ctx, 520, 1530, 410, 160, '#574968', null, 0);
-  drawBed(ctx, 300, 1360, 0.9);
-  const open = sceneIndex === 1 ? 0 : sceneIndex === 2 ? 0.85 : 0.52;
-  drawWardrobe(ctx, 870, 1250, 0.9, open);
+  drawHouse(ctx, 170, 930, 0.8, '#f3c477', '#bc5b4f');
+  drawHouse(ctx, 900, 940, 0.72, '#eaa3a1', '#6c567d');
+  drawTree(ctx, 55, 1040, 0.72);
+  drawTree(ctx, 1020, 1080, 0.68);
+
+  ctx.fillStyle = '#acd681';
+  ctx.fillRect(0, 920, W, 500);
+  ctx.fillStyle = '#d9b77c';
+  ctx.beginPath();
+  ctx.moveTo(360, 920);
+  ctx.lineTo(720, 920);
+  ctx.lineTo(1020, 1640);
+  ctx.lineTo(60, 1640);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7eba68';
+  ctx.fillRect(0, 1390, W, H - 1390);
+  for (let i = 0; i < 20; i += 1) {
+    const x = random(i + 40) * W;
+    const y = 1420 + random(i + 80) * 430;
+    line(ctx, [[x, y], [x + 8, y - 18]], '#4b9959', 6);
+  }
+}
+
+function drawLedger(ctx, x, y, scale = 1, angle = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+  roundedRect(ctx, -70, -90, 140, 180, 12);
+  ctx.fillStyle = '#6d4b9b';
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.fillStyle = '#fff0b8';
+  ctx.fillRect(-48, -48, 96, 70);
+  text(ctx, 'BON', 0, -14, 35, INK, 'center', 0, 1000);
+  line(ctx, [[-42, 48], [38, 48]], '#d2b5ee', 7);
+  ctx.restore();
+}
+
+function drawBox(ctx, x, y, scale = 1, open = false, angle = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+  if (open) {
+    ctx.fillStyle = '#d59a52';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-140, -60); ctx.lineTo(-230, -140); ctx.lineTo(-120, -170); ctx.lineTo(-50, -75); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(140, -60); ctx.lineTo(230, -140); ctx.lineTo(120, -170); ctx.lineTo(50, -75); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#dca45d';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.rect(-145, -70, 290, 180);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#efc87f';
+  ctx.fillRect(-20, -70, 40, 180);
+  ctx.strokeRect(-20, -70, 40, 180);
+  roundedRect(ctx, -90, -15, 180, 62, 7);
+  ctx.fillStyle = '#f8e8c8'; ctx.fill();
+  text(ctx, 'MI INSTAN', 0, 16, 28, '#b5493f', 'center', 0, 1000);
+  if (!open) {
+    ctx.fillStyle = '#edc27c';
+    ctx.beginPath();
+    ctx.moveTo(-145, -70); ctx.lineTo(-90, -130); ctx.lineTo(145, -130); ctx.lineTo(145, -70); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    line(ctx, [[-20, -70], [-20, -130], [20, -130], [20, -70]], INK, 7);
+  }
+  ctx.restore();
+}
+
+function drawReceipt(ctx, x, y, scale, angle, label = 'BON') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#fff9df';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-55, -75); ctx.lineTo(55, -75); ctx.lineTo(55, 75);
+  ctx.lineTo(40, 64); ctx.lineTo(25, 75); ctx.lineTo(10, 64); ctx.lineTo(-5, 75);
+  ctx.lineTo(-20, 64); ctx.lineTo(-35, 75); ctx.lineTo(-55, 62); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  text(ctx, label, 0, -38, 24, '#c24c49', 'center', 0, 1000);
+  line(ctx, [[-35, -5], [35, -5]], '#8f8275', 5);
+  line(ctx, [[-35, 17], [24, 17]], '#8f8275', 5);
+  line(ctx, [[-35, 39], [30, 39]], '#8f8275', 5);
+  ctx.restore();
 }
 
 function drawPerson(ctx, x, y, scale, options = {}) {
   const {
-    shirt = '#edc84f', pants = '#344568', skin = SKIN, mood = 'neutral', pose = 'idle',
-    flip = false, hair = '#242235', bounce = 0,
+    shirt = '#e45858', pants = '#35324b', skin = SKIN, mood = 'neutral', pose = 'idle',
+    flip = false, moustache = false, chain = false, hair = '#292332', bounce = 0,
   } = options;
   ctx.save();
   ctx.translate(x, y + bounce);
@@ -232,8 +260,8 @@ function drawPerson(ctx, x, y, scale, options = {}) {
   line(ctx, [[48, -145], [60, -25]], INK, 46);
   line(ctx, [[-48, -145], [-55, -25]], pants, 28);
   line(ctx, [[48, -145], [60, -25]], pants, 28);
-  ellipse(ctx, -70, -12, 58, 24, '#252839', INK, 7);
-  ellipse(ctx, 75, -12, 58, 24, '#252839', INK, 7);
+  ellipse(ctx, -70, -12, 58, 24, '#302b39', INK, 7);
+  ellipse(ctx, 75, -12, 58, 24, '#302b39', INK, 7);
 
   const poses = {
     idle: [[-115, -175], [115, -175]],
@@ -241,6 +269,7 @@ function drawPerson(ctx, x, y, scale, options = {}) {
     laugh: [[-145, -245], [145, -245]],
     shock: [[-145, -385], [145, -385]],
     hold: [[-120, -205], [120, -205]],
+    nagih: [[-190, -285], [190, -285]],
     smug: [[-85, -190], [135, -245]],
   };
   const hands = poses[pose] || poses.idle;
@@ -255,9 +284,13 @@ function drawPerson(ctx, x, y, scale, options = {}) {
   roundedRect(ctx, -90, -340, 180, 210, 48);
   ctx.fillStyle = shirt; ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.18)';
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
   ctx.beginPath(); ctx.moveTo(-45, -325); ctx.lineTo(0, -280); ctx.lineTo(45, -325); ctx.closePath(); ctx.fill();
-  text(ctx, '13', 0, -205, 52, 'rgba(30,34,55,.65)', 'center', 0, 1000);
+  if (chain) {
+    ctx.beginPath(); ctx.arc(0, -307, 54, 0.2, Math.PI - 0.2);
+    ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 12; ctx.stroke();
+    ellipse(ctx, 0, -251, 18, 22, '#ffd84d', INK, 5);
+  }
 
   ellipse(ctx, 0, -422, 94, 99, skin, INK, 9);
   ellipse(ctx, -92, -418, 20, 29, skin, INK, 7);
@@ -269,8 +302,10 @@ function drawPerson(ctx, x, y, scale, options = {}) {
   ctx.quadraticCurveTo(42, -560, -34, -519);
   ctx.quadraticCurveTo(-100, -500, -91, -431);
   ctx.closePath(); ctx.fill();
-  for (let i = 0; i < 3; i += 1) {
-    ctx.beginPath(); ctx.moveTo(-52 + i * 37, -493); ctx.lineTo(-35 + i * 35, -532 - (i % 2) * 12); ctx.lineTo(-8 + i * 30, -495); ctx.fill();
+  if (!moustache) {
+    for (let i = 0; i < 3; i += 1) {
+      ctx.beginPath(); ctx.moveTo(-52 + i * 37, -493); ctx.lineTo(-35 + i * 35, -532 - (i % 2) * 12); ctx.lineTo(-8 + i * 30, -495); ctx.fill();
+    }
   }
 
   const eyeY = -435;
@@ -292,6 +327,11 @@ function drawPerson(ctx, x, y, scale, options = {}) {
     line(ctx, [[-58, -473], [-15, -458]], INK, 9);
     line(ctx, [[58, -473], [15, -458]], INK, 9);
   }
+  if (moustache) {
+    ctx.fillStyle = '#41302e';
+    ctx.beginPath(); ctx.moveTo(0, -397); ctx.quadraticCurveTo(-45, -423, -65, -388); ctx.quadraticCurveTo(-25, -375, 0, -390); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -397); ctx.quadraticCurveTo(45, -423, 65, -388); ctx.quadraticCurveTo(25, -375, 0, -390); ctx.fill();
+  }
   if (mood === 'laugh') {
     roundedRect(ctx, -48, -397, 96, 60, 25); ctx.fillStyle = '#642f3b'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.fillRect(-37, -390, 74, 15);
@@ -305,108 +345,18 @@ function drawPerson(ctx, x, y, scale, options = {}) {
   ctx.restore();
 }
 
-function drawGhost(ctx, x, y, scale = 1, options = {}) {
-  const { mood = 'spooky', flip = false, bounce = 0, alpha = 1 } = options;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(x, y + bounce);
-  ctx.scale(flip ? -scale : scale, scale);
-  ctx.shadowColor = 'rgba(113,238,232,.45)';
-  ctx.shadowBlur = 45;
-
-  ctx.fillStyle = '#c8f3e9';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(-75, -390);
-  ctx.bezierCurveTo(-160, -340, -120, -190, -150, -30);
-  ctx.lineTo(-95, -70); ctx.lineTo(-45, -15); ctx.lineTo(5, -75); ctx.lineTo(65, -15); ctx.lineTo(140, -65);
-  ctx.bezierCurveTo(110, -210, 155, -340, 75, -390);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.shadowBlur = 0;
-
-  const handY = mood === 'spooky' ? -280 : -180;
-  line(ctx, [[-85, -300], [-185, handY]], INK, 46);
-  line(ctx, [[-85, -300], [-185, handY]], '#c8f3e9', 30);
-  line(ctx, [[85, -300], [185, handY - 30]], INK, 46);
-  line(ctx, [[85, -300], [185, handY - 30]], '#c8f3e9', 30);
-  ellipse(ctx, -185, handY, 25, 30, '#c8f3e9', INK, 7);
-  ellipse(ctx, 185, handY - 30, 25, 30, '#c8f3e9', INK, 7);
-
-  ellipse(ctx, 0, -425, 92, 100, '#d9fff1', INK, 9);
-  ctx.fillStyle = '#24243d';
-  ctx.beginPath();
-  ctx.arc(0, -450, 96, Math.PI, Math.PI * 2);
-  ctx.lineTo(96, -345); ctx.lineTo(58, -390); ctx.lineTo(35, -505); ctx.lineTo(-30, -515); ctx.lineTo(-70, -390); ctx.lineTo(-96, -340);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  const eyeY = -430;
-  if (mood === 'friendly') {
-    line(ctx, [[-55, eyeY], [-35, eyeY - 10], [-15, eyeY]], INK, 9);
-    line(ctx, [[15, eyeY], [35, eyeY - 10], [55, eyeY]], INK, 9);
-  } else {
-    ellipse(ctx, -34, eyeY, mood === 'scared' ? 19 : 13, mood === 'scared' ? 25 : 23, INK, null, 0);
-    ellipse(ctx, 34, eyeY, mood === 'scared' ? 19 : 13, mood === 'scared' ? 25 : 23, INK, null, 0);
-    ellipse(ctx, -30, eyeY - 6, 4, 6, '#fff', null, 0);
-    ellipse(ctx, 38, eyeY - 6, 4, 6, '#fff', null, 0);
-  }
-  if (mood === 'spooky') {
-    ellipse(ctx, 0, -375, 23, 34, '#596577', INK, 6);
-    line(ctx, [[-63, -470], [-18, -455]], INK, 7);
-    line(ctx, [[63, -470], [18, -455]], INK, 7);
-  } else if (mood === 'scared') {
-    ellipse(ctx, 0, -372, 25, 31, '#596577', INK, 6);
-  } else {
-    roundedRect(ctx, -45, -400, 90, 55, 25); ctx.fillStyle = '#596577'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(-34, -392, 68, 13);
-  }
-  ctx.restore();
-}
-
-function drawFlashlight(ctx, x, y, scale = 1, angle = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
-  const beam = ctx.createLinearGradient(0, 0, 420, 0);
-  beam.addColorStop(0, 'rgba(255,244,174,.48)'); beam.addColorStop(1, 'rgba(255,244,174,0)');
-  ctx.fillStyle = beam;
-  ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(450, -180); ctx.lineTo(450, 180); ctx.lineTo(60, 28); ctx.closePath(); ctx.fill();
-  roundedRect(ctx, -95, -32, 170, 64, 20); ctx.fillStyle = '#e7bd4f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke();
-  ctx.fillStyle = '#d8f4e7'; ctx.fillRect(50, -45, 45, 90); ctx.strokeRect(50, -45, 45, 90);
-  ctx.restore();
-}
-
-function drawPhone(ctx, x, y, scale = 1, angle = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
-  roundedRect(ctx, -65, -110, 130, 220, 22); ctx.fillStyle = '#25283e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-  roundedRect(ctx, -51, -86, 102, 155, 10); ctx.fillStyle = '#72d9d5'; ctx.fill();
-  ellipse(ctx, 0, 88, 10, 10, '#a7b3c9', null, 0);
-  text(ctx, 'Wi-Fi', 0, -35, 25, INK, 'center', 0, 1000);
-  for (let i = 0; i < 3; i += 1) {
-    ctx.beginPath(); ctx.arc(0, 28, 25 + i * 20, Math.PI * 1.2, Math.PI * 1.8); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
-  }
-  ellipse(ctx, 0, 35, 7, 7, INK, null, 0);
-  ctx.restore();
-}
-
-function drawLaptop(ctx, x, y, scale = 1, label = 'LIVE') {
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  roundedRect(ctx, -180, -190, 360, 220, 18); ctx.fillStyle = '#33364e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
-  ctx.fillStyle = '#9bc6cd'; ctx.fillRect(-155, -165, 310, 165);
-  ellipse(ctx, 0, -85, 42, 50, '#d9fff1', INK, 6);
-  ellipse(ctx, -14, -90, 5, 8, INK, null, 0); ellipse(ctx, 14, -90, 5, 8, INK, null, 0);
-  roundedRect(ctx, -220, 20, 440, 42, 15); ctx.fillStyle = '#73778d'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-  roundedRect(ctx, -145, -150, 100, 42, 10); ctx.fillStyle = '#e95365'; ctx.fill();
-  text(ctx, label, -95, -128, 24, '#fff', 'center', 0, 1000);
-  ctx.restore();
-}
-
-function drawPasswordNote(ctx, x, y, scale = 1, angle = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
-  ctx.fillStyle = '#fff3c7'; ctx.strokeStyle = INK; ctx.lineWidth = 8;
-  ctx.fillRect(-180, -100, 360, 200); ctx.strokeRect(-180, -100, 360, 200);
-  text(ctx, 'PASSWORD WI-FI', 0, -55, 28, '#c55262', 'center', 0, 1000);
-  text(ctx, 'MELATI13', 0, 5, 51, INK, 'center', 0, 1000);
-  text(ctx, 'jangan disebar!', 0, 65, 22, '#61576a', 'center', 0, 700);
-  ctx.restore();
+function drawCrowd(ctx, time, excited = false, foreground = false) {
+  const people = [
+    [115, 1180, 0.74, '#7259ad'], [290, 1140, 0.69, '#e38a48'],
+    [790, 1150, 0.72, '#4b9c91'], [970, 1190, 0.78, '#c95768'],
+  ];
+  people.forEach(([x, y, scale, shirt], index) => {
+    const bounce = Math.sin(time * 4 + index * 1.7) * (excited ? 15 : 4);
+    drawPerson(ctx, x, y + (foreground ? 150 : 0), scale * (foreground ? 1.15 : 1), {
+      shirt, skin: index % 2 ? SKIN_LIGHT : SKIN, pose: excited ? 'nagih' : 'idle',
+      mood: excited ? 'laugh' : 'neutral', moustache: index === 1, bounce,
+    });
+  });
 }
 
 function drawImpact(ctx, x, y, size, color, rotation = 0) {
@@ -427,7 +377,7 @@ function sceneEnter(ctx, local, index) {
   const enter = easeBack(local / 0.65);
   const direction = index % 2 ? 1 : -1;
   ctx.translate((1 - enter) * 100 * direction, (1 - easeOut(local / 0.5)) * 45);
-  const zoom = 1 + 0.018 * Math.sin(local * 0.7) + (index === 2 ? 0.035 * easeOut(local / 1.2) : 0);
+  const zoom = 1 + 0.018 * Math.sin(local * 0.7) + (index === 5 ? 0.035 * easeOut(local / 1.2) : 0);
   ctx.translate(W / 2, 960);
   ctx.scale(zoom, zoom);
   ctx.translate(-W / 2, -960);
@@ -436,91 +386,89 @@ function sceneEnter(ctx, local, index) {
 function drawScene(ctx, scene, time) {
   const local = time - scene.start;
   const bob = Math.sin(time * 3.2) * 7;
-  const float = Math.sin(time * 2.4) * 18;
   ctx.save();
   sceneEnter(ctx, local, scene.index);
 
   if (scene.index === 0) {
-    drawPerson(ctx, 510, 1460, 1.15, { mood: 'smug', pose: 'point', bounce: bob });
-    roundedRect(ctx, 690, 1170, 180, 230, 20); ctx.fillStyle = '#65547d'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-    text(ctx, '13', 780, 1280, 100, '#fff', 'center', 0, 1000);
+    drawPerson(ctx, 590, 1260, 1.38, { shirt: '#d94e51', chain: true, mood: 'smug', pose: 'point', bounce: bob });
+    drawLedger(ctx, 280, 1020, 1.05, -0.15 + Math.sin(time * 2) * 0.03);
+    drawPerson(ctx, 140, 1260, 0.72, { shirt: '#539c8c', mood: 'shock', pose: 'idle', moustache: true });
     const titleIn = easeBack(local / 0.8);
-    ctx.save(); ctx.translate(540, 480); ctx.scale(titleIn, titleIn); ctx.rotate(-0.045);
-    text(ctx, 'KAMAR', 0, -70, 130, '#fff', 'center', 22, 1000);
-    text(ctx, '13!', 0, 70, 168, '#72e2df', 'center', 25, 1000);
+    ctx.save(); ctx.translate(540, 540); ctx.scale(titleIn, titleIn); ctx.rotate(-0.055);
+    text(ctx, 'UTANG', 0, -65, 132, '#fff', 'center', 22, 1000);
+    text(ctx, 'NAGIH!', 0, 70, 150, '#ffd447', 'center', 24, 1000);
     ctx.restore();
   } else if (scene.index === 1) {
-    drawPerson(ctx, 315, 1370, 0.98, { mood: 'shock', pose: 'shock', bounce: bob });
-    roundedRect(ctx, 75, 1250, 490, 185, 45); ctx.fillStyle = '#547ca0'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
-    text(ctx, '02.00', 265, 740, 90, '#ff879c', 'center', 16, 1000);
-    const knock = easeBack(local / 0.45);
-    ctx.save(); ctx.translate(780, 750); ctx.scale(knock, knock); ctx.rotate(0.06);
-    text(ctx, 'TOK!', 0, -65, 88, '#fff', 'center', 16, 1000);
-    text(ctx, 'TOK! TOK!', 0, 40, 75, '#b79aff', 'center', 14, 1000);
-    ctx.restore();
-    for (let i = 0; i < 3; i += 1) line(ctx, [[680 - i * 18, 900 + i * 55], [635 - i * 22, 885 + i * 55]], '#d6c3ff', 10);
+    drawPerson(ctx, 300, 1280, 1.18, { shirt: '#4a9b89', mood: 'neutral', pose: 'hold', moustache: true, bounce: bob });
+    drawBox(ctx, 310, 1060, 0.9, false, Math.sin(time * 2) * 0.025);
+    drawPerson(ctx, 810, 1270, 1.22, { shirt: '#d94e51', chain: true, mood: 'smug', pose: 'smug', flip: true });
+    for (let i = 0; i < 4; i += 1) {
+      const y = 1250 + i * 42;
+      line(ctx, [[90, y], [45, y + 8]], '#fff3ce', 10);
+    }
+    text(ctx, 'KREK… KREK…', 270, 600, 55, '#fff', 'center', 12);
   } else if (scene.index === 2) {
-    const reveal = easeOut(local / 0.8);
-    ctx.save(); ctx.globalAlpha = reveal;
-    drawGhost(ctx, 745, 1230, 1.17, { mood: 'spooky', bounce: float });
-    ctx.restore();
-    drawPerson(ctx, 245, 1390, 0.92, { mood: 'shock', pose: 'shock', bounce: bob });
-    drawFlashlight(ctx, 395, 1100, 0.8, -0.28);
-    text(ctx, '“DODI…', 510, 575, 82, '#d9fff1', 'center', 15, 1000);
-    text(ctx, 'KELUAR…”', 510, 675, 82, '#d9fff1', 'center', 15, 1000);
+    drawImpact(ctx, 790, 720, 285, '#ffdf59', 0.12);
+    roundedRect(ctx, 625, 550, 340, 340, 25);
+    ctx.fillStyle = '#fff8dd'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.stroke();
+    text(ctx, 'BUNGA', 795, 635, 52, '#c54848', 'center', 0, 1000);
+    text(ctx, '1 MOTOR', 795, 735, 67, INK, 'center', 0, 1000);
+    text(ctx, '?!', 795, 825, 70, '#c54848', 'center', 0, 1000);
+    drawPerson(ctx, 335, 1300, 1.43, { shirt: '#4a9b89', mood: 'shock', pose: 'shock', moustache: true, bounce: bob });
+    drawPerson(ctx, 880, 1320, 0.9, { shirt: '#d94e51', chain: true, mood: 'smug', pose: 'smug', flip: true });
   } else if (scene.index === 3) {
-    drawPerson(ctx, 335, 1360, 1.2, { mood: 'angry', pose: 'point', bounce: bob });
-    drawGhost(ctx, 820, 1250, 0.9, { mood: 'scared', flip: true, bounce: float });
-    drawImpact(ctx, 515, 650, 320, '#ffd65a', -0.06);
-    text(ctx, 'BAYAR', 515, 570, 74, INK, 'center', 0, 1000);
-    text(ctx, 'SETENGAH', 515, 655, 66, INK, 'center', 0, 1000);
-    text(ctx, 'UANG KOS!', 515, 745, 62, '#c44d60', 'center', 0, 1000);
-    text(ctx, '?!', 900, 720, 100, '#fff', 'center', 17, 1000);
-  } else if (scene.index === 4) {
-    drawPerson(ctx, 210, 1380, 0.86, { mood: 'shock', pose: 'idle', bounce: bob });
-    drawGhost(ctx, 565, 1260, 1.18, { mood: 'friendly', bounce: float });
-    drawPhone(ctx, 800, 1040, 0.95, 0.12);
-    const pop = easeBack(local / 0.65);
-    ctx.save(); ctx.translate(540, 610); ctx.scale(pop, pop); ctx.rotate(-0.035);
-    text(ctx, 'PASSWORD', 0, -70, 92, '#fff', 'center', 17, 1000);
-    text(ctx, 'WI-FI?!', 0, 45, 122, '#ff8ca0', 'center', 20, 1000);
+    drawPerson(ctx, 550, 1280, 1.48, { shirt: '#d94e51', chain: true, mood: 'laugh', pose: 'laugh', bounce: Math.sin(time * 8) * 12 });
+    text(ctx, 'HA HA HA!', 550, 510, 100, '#fff', 'center', 20, 1000);
+    ctx.save(); ctx.translate(820, 800); ctx.rotate(0.12);
+    ctx.fillStyle = '#ef5b72';
+    ctx.beginPath(); ctx.moveTo(0, 70); ctx.bezierCurveTo(-160, -30, -75, -135, 0, -60); ctx.bezierCurveTo(75, -135, 160, -30, 0, 70); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+    text(ctx, 'PARKIR', 0, -30, 32, '#fff', 'center', 0, 1000);
     ctx.restore();
+    for (let i = 0; i < 5; i += 1) text(ctx, 'HA', 100 + i * 210, 990 + (i % 2) * 80, 36, '#ffd447', 'center', 7);
+  } else if (scene.index === 4) {
+    drawCrowd(ctx, time, false);
+    drawPerson(ctx, 350, 1370, 1.18, { shirt: '#4a9b89', mood: 'smug', pose: 'hold', moustache: true, bounce: bob });
+    drawBox(ctx, 540, 1250, 1.03, false, -0.04);
+    drawPerson(ctx, 810, 1330, 1.04, { shirt: '#d94e51', chain: true, mood: 'neutral', pose: 'idle', flip: true });
+    text(ctx, '“BAYAR TUNAI.”', 540, 580, 70, '#fff', 'center', 15, 1000);
   } else if (scene.index === 5) {
-    drawPerson(ctx, 260, 1370, 1.02, { mood: 'smug', pose: 'point', bounce: bob });
-    drawGhost(ctx, 790, 1240, 0.92, { mood: 'friendly', flip: true, bounce: float });
-    drawPasswordNote(ctx, 530, 1000, 0.9, -0.06 + Math.sin(time * 2) * 0.02);
-    drawLaptop(ctx, 800, 1390, 0.72, 'LIVE');
-    text(ctx, '“BUAT LIVE', 540, 555, 72, '#fff', 'center', 14, 1000);
-    text(ctx, 'STREAMING.”', 540, 645, 78, '#72e2b0', 'center', 15, 1000);
+    const burst = easeOut(local / 0.55);
+    drawImpact(ctx, 540, 750, 320 * burst, '#ffd447', local * 0.08);
+    text(ctx, 'BRUK!', 540, 720, 115 * burst, '#e35150', 'center', 20, 1000);
+    drawBox(ctx, 540, 1290, 1.3, true);
+    for (let i = 0; i < 14; i += 1) {
+      const angle = -Math.PI + (i / 13) * Math.PI;
+      const distance = easeOut(local / (0.65 + random(i) * 0.4)) * (240 + random(i + 3) * 300);
+      const x = 540 + Math.cos(angle) * distance;
+      const y = 1110 + Math.sin(angle) * distance - random(i + 9) * 140;
+      drawReceipt(ctx, x, y, 0.65 + random(i + 5) * 0.45, angle + local * (i % 2 ? 0.4 : -0.35), i % 3 ? 'BON' : 'JUKI');
+    }
+    drawPerson(ctx, 170, 1410, 0.9, { shirt: '#4a9b89', mood: 'laugh', pose: 'smug', moustache: true });
+    drawPerson(ctx, 910, 1410, 0.9, { shirt: '#d94e51', chain: true, mood: 'shock', pose: 'shock', flip: true });
   } else if (scene.index === 6) {
-    drawPerson(ctx, 160, 1390, 0.72, { mood: 'laugh', pose: 'laugh', bounce: bob });
-    drawGhost(ctx, 480, 1260, 1.04, { mood: 'friendly', bounce: float });
-    drawLaptop(ctx, 525, 1390, 1.05, 'LIVE');
-    line(ctx, [[845, 740], [845, 1240]], INK, 20);
-    line(ctx, [[845, 1240], [730, 1360]], INK, 18);
-    line(ctx, [[845, 1240], [960, 1360]], INK, 18);
-    ellipse(ctx, 845, 720, 135, 175, '#f6f2ce', INK, 15);
-    ellipse(ctx, 845, 720, 85, 115, '#b9e9df', INK, 8);
-    drawPhone(ctx, 845, 720, 0.45, 0);
-    roundedRect(ctx, 680, 420, 320, 100, 25); ctx.fillStyle = '#e95365'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-    text(ctx, '● LIVE  10,2K', 840, 472, 37, '#fff', 'center', 0, 1000);
-    text(ctx, 'HANTU PALING HITS!', 540, 600, 66, '#ffcf5c', 'center', 13, 1000);
-    for (let i = 0; i < 5; i += 1) text(ctx, '♥', 130 + i * 205, 900 + (i % 2) * 75 + Math.sin(time * 3 + i) * 20, 50, '#ff839b', 'center', 5);
+    drawCrowd(ctx, time, true);
+    drawPerson(ctx, 540, 1290, 1.32, { shirt: '#d94e51', chain: true, mood: 'shock', pose: 'shock', bounce: bob });
+    drawReceipt(ctx, 210, 690, 1.15, -0.18, 'KOPI');
+    drawReceipt(ctx, 540, 590, 1.2, 0.08, 'GULA');
+    drawReceipt(ctx, 860, 710, 1.15, 0.19, 'SANDAL');
+    roundedRect(ctx, 250, 980, 580, 105, 25);
+    ctx.fillStyle = '#e74f55'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
+    text(ctx, 'RAJA BON SUKAMAJU', 540, 1034, 48, '#fff', 'center', 0, 1000);
   } else {
-    drawPerson(ctx, 285, 1370, 1.02, { mood: 'laugh', pose: 'laugh', bounce: bob });
-    drawGhost(ctx, 855, 1210, 0.82, { mood: 'scared', flip: true, bounce: Math.sin(time * 9) * 10 });
-    drawLaptop(ctx, 520, 1370, 0.9, 'HOROR');
-    ellipse(ctx, 510, 1230, 95, 60, '#f0c451', INK, 9);
-    for (let i = 0; i < 9; i += 1) ellipse(ctx, 455 + random(i) * 110, 1160 + random(i + 2) * 55, 17, 15, '#fff0b2', INK, 4);
-    text(ctx, 'FILM HOROR', 525, 570, 72, '#fff', 'center', 14, 1000);
-    const punch = easeBack((local - 1.9) / 0.5);
+    drawPerson(ctx, 540, 1170, 1.06, { shirt: '#4a9b89', mood: 'laugh', pose: 'point', moustache: true, bounce: bob });
+    drawCrowd(ctx, time, true, true);
+    drawPerson(ctx, 880, 1160, 0.72, { shirt: '#d94e51', chain: true, mood: 'shock', pose: 'idle', flip: true });
+    const punch = easeBack((local - 2.8) / 0.5);
     if (punch > 0) {
-      ctx.save(); ctx.translate(540, 760); ctx.scale(punch, punch); ctx.rotate(-0.045);
-      text(ctx, 'HANTUNYA', 0, -65, 98, '#75d8ff', 'center', 19, 1000);
-      text(ctx, 'YANG TAKUT!', 0, 55, 92, '#fff', 'center', 18, 1000);
+      ctx.save(); ctx.translate(540, 590); ctx.scale(punch, punch); ctx.rotate(-0.045);
+      text(ctx, 'KAMIII!', 0, 0, 148, '#ffd447', 'center', 26, 1000);
       ctx.restore();
     }
-    for (let i = 0; i < 3; i += 1) line(ctx, [[950 + i * 20, 790 + i * 60], [1000 + i * 18, 770 + i * 60]], '#75d8ff', 10);
+    for (let i = 0; i < 28; i += 1) {
+      const x = random(i + 300) * W;
+      const y = 280 + ((random(i + 500) * 700 + local * (45 + random(i) * 70)) % 850);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(local + i); ctx.fillStyle = ['#ffd447', '#ef5c68', '#fff', '#5de0bd'][i % 4]; ctx.fillRect(-8, -15, 16, 30); ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -580,13 +528,13 @@ function drawCaptions(ctx, scene, time) {
 function drawOverlay(ctx, timeline, scene, time) {
   const local = time - scene.start;
   const topGradient = ctx.createLinearGradient(0, 0, 0, 250);
-  topGradient.addColorStop(0, 'rgba(12,15,37,.72)');
-  topGradient.addColorStop(1, 'rgba(12,15,37,0)');
+  topGradient.addColorStop(0, 'rgba(25,18,42,.5)');
+  topGradient.addColorStop(1, 'rgba(25,18,42,0)');
   ctx.fillStyle = topGradient; ctx.fillRect(0, 0, W, 270);
 
   roundedRect(ctx, 48, 64, 250, 68, 18);
-  ctx.fillStyle = 'rgba(20,22,45,.88)'; ctx.fill();
-  text(ctx, 'KAMAR 13', 173, 98, 29, '#fff', 'center', 0, 1000);
+  ctx.fillStyle = 'rgba(30,24,43,.82)'; ctx.fill();
+  text(ctx, 'UTANG NAGIH', 173, 98, 27, '#fff', 'center', 0, 1000);
   text(ctx, `0${scene.index + 1} / 08`, 1005, 98, 27, '#fff', 'right', 5, 800);
 
   const gap = 12;
@@ -602,18 +550,18 @@ function drawOverlay(ctx, timeline, scene, time) {
   });
 
   ctx.save(); ctx.translate(540, 255); ctx.rotate(-0.025);
-  roundedRect(ctx, -275, -35, 550, 70, 16);
+  roundedRect(ctx, -225, -35, 450, 70, 16);
   ctx.fillStyle = scene.accent; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
-  text(ctx, scene.kicker, 0, 1, 28, INK, 'center', 0, 1000);
+  text(ctx, scene.kicker, 0, 1, 30, INK, 'center', 0, 1000);
   ctx.restore();
 
   drawCaptions(ctx, scene, time);
-  text(ctx, 'KOS MELATI STUDIO', 540, 1770, 25, 'rgba(255,255,255,.85)', 'center', 5, 800);
+  text(ctx, 'SUKAMAJU STUDIO', 540, 1770, 25, 'rgba(255,255,255,.85)', 'center', 5, 800);
   if (scene.index < 7) text(ctx, 'TONTON SAMPAI AKHIR', 540, 1820, 20, 'rgba(255,255,255,.65)', 'center', 4, 700);
 
   if (local < 0.28) {
     const alpha = 1 - local / 0.28;
-    ctx.fillStyle = `rgba(12,13,31,${alpha * 0.7})`;
+    ctx.fillStyle = `rgba(27,20,40,${alpha * 0.7})`;
     ctx.fillRect(0, 0, W, H);
   }
 }
@@ -623,8 +571,7 @@ export function drawFrame(ctx, timeline, time) {
   const scene = timeline.scenes[sceneIndexAt(timeline, safeTime)];
   ctx.clearRect(0, 0, W, H);
   ctx.save();
-  if (scene.index === 0) drawBoardingHouse(ctx, safeTime);
-  else drawRoom(ctx, safeTime, scene.index);
+  drawBackground(ctx, safeTime, scene.index);
   drawScene(ctx, scene, safeTime);
   drawOverlay(ctx, timeline, scene, safeTime);
   ctx.restore();
