@@ -45,3 +45,12 @@ jobs:
           path: output/*.mp4
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish MP4 to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" output/*.mp4 \
+            --title "Utang Nagih #${GITHUB_RUN_NUMBER}" \
+            --notes "Render otomatis 1080x1920, 24 fps, 60 detik, voice-over Indonesia."
