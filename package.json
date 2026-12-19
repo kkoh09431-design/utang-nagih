@@ -1,0 +1,14 @@
+{
+  "name": "animasi-hantu-kos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Animasi komedi vertikal 9:16 dengan narasi Indonesia dan renderer MP4 deterministik.",
+  "scripts": {
+    "dev": "python3 -m http.server 5173",
+    "render": "node scripts/render.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.52.0"
+  }
+}
